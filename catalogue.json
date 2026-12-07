@@ -1,8 +1,24 @@
 {
-  "updatedAt": "2026-12-07T11:37:24.118Z",
-  "properties": [],
+  "updatedAt": "2026-12-07T11:39:28.134Z",
+  "properties": [
+    {
+      "id": "D8-156",
+      "title": "villa",
+      "district": "Vinewood Hills",
+      "status": "NOUVEAU",
+      "type": "ACHAT",
+      "price": 100000,
+      "rooms": 3,
+      "garage": 4,
+      "featured": false,
+      "images": [
+        "https://raw.githubusercontent.com/panaohira-byte/dynasty8-immo/HEAD/images/1796643552606-srpt9f.jpg"
+      ],
+      "description": "test"
+    }
+  ],
   "settings": {
     "mapImage": "carte-gta5.jpg",
-    "agencyContact": "Direction Dynasty 8 (Discord / 555-DYNASTY)"
+    "agencyContact": "Direction Dynasty 8 Immo"
   }
 }
