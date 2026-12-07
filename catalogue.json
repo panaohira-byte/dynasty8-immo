@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T11:48:04.176Z",
+  "updatedAt": "2026-12-07T11:53:07.145Z",
   "properties": [
     {
       "id": "D8-156",
@@ -14,7 +14,10 @@
       "images": [
         "https://raw.githubusercontent.com/panaohira-byte/dynasty8-immo/HEAD/images/1796643552606-srpt9f.jpg"
       ],
-      "description": "test"
+      "description": "test",
+      "rentPeriod": "semaine",
+      "x": 45.55,
+      "y": 56.91
     }
   ],
   "settings": {
