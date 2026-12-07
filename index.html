@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DYNASTY 8 IMMO — Maison Immobilière &amp; Propriétés d'Exception</title>
+    <meta name="description" content="Dynasty 8 Immo : sélection de résidences d'exception, cartographie interactive des secteurs, achat, location et contact.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Dynasty 8 Immo — Maison Immobilière &amp; Propriétés d'Exception">
+    <meta property="og:description" content="Explorez les propriétés disponibles sur la carte interactive, affinez votre sélection et prenez rendez-vous avec Dynasty 8 Immo.">
+    <meta name="theme-color" content="#101B2B">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts : Cormorant Garamond (Éditorial) + Manrope (Interface) + JetBrains Mono (Références) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#101B2B',
+                        navyLight: '#192942',
+                        champagne: '#C6A66B',
+                        champagneHover: '#B39154',
+                        ivory: '#F8F7F4',
+                        mist: '#EAECEF',
+                        anthracite: '#343A40',
+                        d8: {
+                            emerald: '#10B981',
+                            emeraldDark: '#064E3B',
+                            gold: '#C6A66B',
+                            goldLight: '#DEC592',
+                            crimson: '#B91C1C'
+                        }
+                    },
+                    fontFamily: {
+                        hud: ['"Manrope"', 'sans-serif'],
+                        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Manrope"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-ivory: #F8F7F4;
+            --ink-navy: #101B2B;
+            --accent-gold: #C6A66B;
+            --line-mist: #EAECEF;
+            --text-body: #343A40;
+        }
+
+        body {
+            background-color: var(--bg-ivory);
+            color: var(--text-body);
+            overflow-x: hidden;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+
+        /* Surfaces architecturales épurées */
+        .atelier-panel {
+            background-color: #FFFFFF;
+            border: 1px solid #EAECEF;
+        }
+
+        .atelier-card {
+            background-color: #FFFFFF;
+            border: 1px solid #EAECEF;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .atelier-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(198, 166, 107, 0.75);
+            box-shadow: 0 24px 44px -20px rgba(16, 27, 43, 0.22);
+        }
+
+        /* Animation lente Ken Burns pour le Hero */
+        @keyframes heroKenBurns {
+            0% { transform: scale(1.02); }
+            100% { transform: scale(1.09); }
+        }
+        .hero-ken-burns {
+            animation: heroKenBurns 26s ease-in-out infinite alternate;
+        }
+
+        /* Reflet subtil sur badge Exclusivité */
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .badge-shimmer {
+            background: linear-gradient(90deg, #B39154 0%, #E7D2A3 50%, #B39154 100%);
+            background-size: 200% auto;
+            animation: shimmer 3.5s linear infinite;
+        }
+
+        /* Halo discret sur les repères de carte */
+        @keyframes pinHalo {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.85); opacity: 0; }
+            100% { transform: scale(1.85); opacity: 0; }
+        }
+        .pin-halo::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: currentColor;
+            animation: pinHalo 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        /* Bouton contact : relief + reflet au survol */
+        .contact-btn { position: relative; overflow: hidden; }
+        .contact-btn::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(110deg, transparent 30%, rgba(198,166,107,0.28) 50%, transparent 70%);
+            transform: translateX(-120%); transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .contact-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -14px rgba(16,27,43,0.55); }
+        .contact-btn:hover::after { transform: translateX(120%); }
+        .contact-btn:active { transform: translateY(0); }
+
+        /* Révélation au défilement */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Curseurs d'inspection visuelle */
+        #modal-main-img,
+        #map-img {
+            cursor: zoom-in;
+        }
+
+        /* Scrollbar sobre */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #EAECEF; }
+        ::-webkit-scrollbar-thumb { background: #9AA3B0; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #101B2B; }
+
+        :focus-visible { outline: 2px solid #C6A66B; outline-offset: 2px; }
+        button, [role="button"], select, label[for], input[type="checkbox"], input[type="file"] { cursor: pointer; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-champagne selection:text-navy">
+
+    <!-- Conteneur Notifications Toast -->
+    <div id="toast-container" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ========================================== -->
+    <!-- EN-TÊTE ARCHITECTURAL DYNASTY 8 IMMO       -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-40 bg-navy/95 backdrop-blur-md border-b border-champagne/25 text-ivory">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+
+                <!-- Monogramme & Signature -->
+                <a href="#top" onclick="switchView('public'); playSound('click')" class="flex items-center gap-3.5 group">
+                    <div class="w-11 h-11 rounded-xl bg-navyLight flex items-center justify-center border border-champagne/65 group-hover:border-champagne transition-colors">
+                        <span class="font-display font-bold text-2xl text-champagne leading-none tracking-tight">D8</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="font-display font-bold text-2xl tracking-wide text-ivory">DYNASTY <span class="text-champagne">8</span> IMMO</span>
+                            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.2em] bg-champagne/10 text-champagne border border-champagne/30 rounded">Maison Privée</span>
+                        </div>
+                        <p class="text-[11px] uppercase tracking-[0.22em] text-ivory/60">Propriétés &amp; Conseil Immobilier</p>
+                    </div>
+                </a>
+
+                <!-- Navigation Éditoriale -->
+                <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-8">
+                    <a href="#radar-map" onclick="switchView('public'); playSound('click')" class="text-xs font-semibold uppercase tracking-[0.16em] text-ivory/80 hover:text-champagne transition-colors flex items-center gap-2">
+                        <span class="font-mono text-[10px] text-champagne">01</span> Carte &amp; Secteurs
+                    </a>
+                    <a href="#catalogue" onclick="switchView('public'); playSound('click')" class="text-xs font-semibold uppercase tracking-[0.16em] text-ivory/80 hover:text-champagne transition-colors flex items-center gap-2">
+                        <span class="font-mono text-[10px] text-champagne">02</span> Collection
+                    </a>
+                    <a href="#contact" onclick="switchView('public'); playSound('click')" class="text-xs font-semibold uppercase tracking-[0.16em] text-ivory/80 hover:text-champagne transition-colors flex items-center gap-2">
+                        <span class="font-mono text-[10px] text-champagne">03</span> Contact
+                    </a>
+                </nav>
+
+                <!-- Actions Droite -->
+                <div class="flex items-center gap-2.5">
+                    <a href="#contact" onclick="playSound('click')" class="hidden lg:inline-flex min-h-[44px] px-5 py-2.5 rounded-xl bg-champagne hover:bg-champagneHover text-navy font-bold text-xs uppercase tracking-[0.14em] transition-colors items-center gap-2">
+                        <span>Prendre Contact</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                    </a>
+
+                    <button type="button" onclick="toggleAudio()" id="audio-toggle-btn" aria-label="Activer ou désactiver les sons" class="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-navyLight hover:bg-white/10 border border-white/15 text-champagne transition-colors" title="Activer/Désactiver les sons d'interface">
+                        <i id="audio-icon" class="fa-solid fa-volume-high text-sm"></i>
+                    </button>
+
+                    <button type="button" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="md:hidden min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-navyLight border border-white/15 text-ivory">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden bg-navy border-t border-champagne/20 px-4 py-4 space-y-2">
+            <a href="#radar-map" onclick="switchView('public'); toggleMobileMenu()" class="block px-3.5 py-3 rounded-xl text-xs font-semibold uppercase tracking-widest text-ivory hover:bg-navyLight">01 &bull; Carte Interactive des Secteurs</a>
+            <a href="#catalogue" onclick="switchView('public'); toggleMobileMenu()" class="block px-3.5 py-3 rounded-xl text-xs font-semibold uppercase tracking-widest text-ivory hover:bg-navyLight">02 &bull; Collection Immobilière</a>
+            <a href="#contact" onclick="switchView('public'); toggleMobileMenu()" class="block px-3.5 py-3 rounded-xl text-xs font-semibold uppercase tracking-widest text-ivory hover:bg-navyLight">03 &bull; Contact</a>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- VUE PUBLIQUE                               -->
+    <!-- ========================================== -->
+    <main id="public-view">
+
+        <!-- ========================================== -->
+        <!-- HERO IMMERSIF PLEINE HAUTEUR               -->
+        <!-- ========================================== -->
+        <section id="top" class="relative min-h-[86vh] lg:min-h-[90vh] flex flex-col justify-between bg-navy text-ivory overflow-hidden border-b border-champagne/25">
+            <!-- Photographie Plein Écran -->
+            <img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=2000&q=85" alt="Architecture contemporaine de prestige Dynasty 8 Immo" class="absolute inset-0 w-full h-full object-cover object-center hero-ken-burns">
+
+            <!-- Superpositions Gradient Éditoriales -->
+            <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/70 to-navy/35"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-navy/95 via-navy/60 to-navy/20"></div>
+
+            <!-- Contenu Principal Hero -->
+            <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 lg:pt-20 pb-8 my-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+
+                    <!-- Colonne Éditoriale Gauche -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-navy/80 backdrop-blur-md border border-champagne/40 text-xs font-semibold uppercase tracking-[0.2em] text-champagne">
+                            <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span>
+                            <span>DYNASTY 8 IMMO &bull; Sélection Privée</span>
+                        </div>
+
+                        <h1 class="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-bold text-ivory leading-[1.03] tracking-tight">
+                            L'excellence architecturale, portée par <span class="text-champagne italic font-semibold">Dynasty 8</span>.
+                        </h1>
+
+                        <p class="text-ivory/85 text-base sm:text-lg max-w-xl leading-relaxed font-normal">
+                            Une sélection exigeante de résidences, villas contemporaines et propriétés de caractère. Explorez la carte par secteur, filtrez selon vos critères et organisez votre visite privée.
+                        </p>
+
+                        <div class="flex flex-wrap gap-3.5 pt-1">
+                            <a href="#catalogue" onclick="playSound('click')" onmouseenter="playSound('hover')" class="min-h-[48px] px-7 py-3.5 rounded-xl bg-champagne hover:bg-champagneHover text-navy font-bold text-xs sm:text-sm uppercase tracking-[0.14em] transition-colors flex items-center gap-3 shadow-xl">
+                                <span>Découvrir la Collection</span>
+                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
+                            <a href="#radar-map" onclick="playSound('click')" onmouseenter="playSound('hover')" class="min-h-[48px] px-7 py-3.5 rounded-xl bg-navy/80 hover:bg-navyLight backdrop-blur-md border border-white/25 text-ivory font-semibold text-xs sm:text-sm uppercase tracking-[0.14em] transition-colors flex items-center gap-2.5">
+                                <i class="fa-solid fa-compass text-champagne"></i>
+                                <span>Carte Interactive</span>
+                            </a>
+                        </div>
+
+                        <!-- Indicateurs Clés -->
+                        <div class="grid grid-cols-3 gap-6 pt-6 border-t border-white/15 max-w-lg" id="hero-stats">
+                            <div id="hero-stat-available-wrap">
+                                <p class="font-display text-3xl sm:text-4xl font-bold text-ivory leading-none" id="hero-stat-available">0</p>
+                                <p class="text-[11px] text-ivory/70 uppercase tracking-[0.16em] font-medium mt-1.5">Biens Disponibles</p>
+                            </div>
+                            <div class="border-l border-white/15 pl-6" id="hero-stat-exclusive-wrap">
+                                <p class="font-display text-3xl sm:text-4xl font-bold text-champagne leading-none" id="hero-stat-exclusive">0</p>
+                                <p class="text-[11px] text-ivory/70 uppercase tracking-[0.16em] font-medium mt-1.5">Exclusivités</p>
+                            </div>
+                            <div class="border-l border-white/15 pl-6" id="hero-stat-sectors-wrap">
+                                <p class="font-display text-3xl sm:text-4xl font-bold text-ivory leading-none">7</p>
+                                <p class="text-[11px] text-ivory/70 uppercase tracking-[0.16em] font-medium mt-1.5">Secteurs Couverts</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Colonne Droite : Pièce Maîtresse / À la une -->
+                    <div class="lg:col-span-5">
+                        <div id="hero-card" class="bg-navy/90 backdrop-blur-md rounded-2xl p-4 border border-champagne/45 shadow-2xl relative group cursor-pointer">
+                            <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-champagne/90 pb-3 mb-3 border-b border-white/10">
+                                <span>Sélection de la Maison</span>
+                                <span>Consulter la fiche &rarr;</span>
+                            </div>
+
+                            <div class="relative h-56 sm:h-64 rounded-xl overflow-hidden bg-navyLight">
+                                <img id="hero-img" src="" alt="Bien à la une" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent"></div>
+
+                                <div class="absolute top-3 left-3">
+                                    <span class="px-3 py-1 rounded-lg badge-shimmer text-navy font-bold text-[11px] uppercase tracking-wider shadow">
+                                        <i class="fa-solid fa-star mr-1"></i> À la une
+                                    </span>
+                                </div>
+
+                                <div class="absolute bottom-3.5 left-4 right-4 flex justify-between items-end gap-3">
+                                    <div class="min-w-0">
+                                        <p id="hero-district" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne truncate"></p>
+                                        <h3 id="hero-title" class="font-display text-2xl font-bold text-ivory leading-tight truncate"></h3>
+                                    </div>
+                                    <span id="hero-price" class="font-display font-bold text-xl sm:text-2xl text-champagne shrink-0"></span>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 pt-2.5 flex items-center justify-between px-1 text-xs text-ivory/80 border-t border-white/10">
+                                <span><i class="fa-solid fa-bed text-champagne mr-1.5"></i> <b id="hero-rooms" class="font-medium"></b></span>
+                                <span><i class="fa-solid fa-car text-champagne mr-1.5"></i> <b id="hero-garage" class="font-medium"></b></span>
+                                <span><i class="fa-solid fa-key text-champagne mr-1.5"></i> <b id="hero-type" class="font-medium"></b></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barre de Recherche Rapide Ancrée en Bas du Hero -->
+            <div id="hero-search-bar" class="relative z-10 w-full border-t border-white/15 bg-navy/90 backdrop-blur-md">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                    <form onsubmit="event.preventDefault(); document.getElementById('catalogue').scrollIntoView({ behavior: 'smooth' });" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div class="flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-champagne shrink-0 px-1">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Recherche Rapide</span>
+                        </div>
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-ivory/50 text-xs"></i>
+                            <input type="text" id="hero-search-input" aria-label="Recherche rapide de propriété" oninput="const s = document.getElementById('search-input'); if (s && s.value !== this.value) s.value = this.value; filterProperties();" placeholder="Saisissez un secteur, un nom de résidence ou un équipement..." class="w-full min-h-[44px] pl-9 pr-4 py-2 rounded-xl bg-navyLight border border-white/15 focus:border-champagne outline-none text-sm text-ivory placeholder-ivory/50">
+                        </div>
+                        <a href="#catalogue" onclick="playSound('click')" class="min-h-[44px] px-6 py-2.5 rounded-xl bg-champagne hover:bg-champagneHover text-navy font-bold text-xs uppercase tracking-widest transition-colors flex items-center justify-center gap-2 shrink-0">
+                            <span>Voir les Résultats</span>
+                            <i class="fa-solid fa-arrow-down text-[11px]"></i>
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 01 / CARTE INTERACTIVE DES SECTEURS        -->
+        <!-- ========================================== -->
+        <section id="radar-map" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-mist gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5 text-champagne text-xs font-mono font-semibold uppercase tracking-[0.22em] mb-2">
+                        <span>01 / CARTOGRAPHIE IMMOBILIÈRE</span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-5xl font-bold text-navy tracking-tight">Carte Interactive des Secteurs</h2>
+                </div>
+                <button type="button" onclick="selectDistrict('Tous')" id="reset-district-btn" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-white hover:bg-navy text-navy hover:text-ivory border border-mist text-xs font-semibold uppercase tracking-widest transition-colors self-start md:self-auto shadow-sm">
+                    <i class="fa-solid fa-layer-group mr-1.5 text-champagne"></i> Afficher tous les secteurs
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+                <!-- Carte (7 colonnes) -->
+                <div class="lg:col-span-7 atelier-panel rounded-2xl p-4 sm:p-6 relative overflow-hidden flex flex-col justify-between min-h-[440px] shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-anthracite/80 mb-3 z-10">
+                        <span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-champagne"></span> Cliquez sur un repère pour ouvrir la fiche ou sur la carte pour zoomer</span>
+                        <span class="font-mono text-[11px] font-semibold text-navy">DYNASTY 8 &bull; ATLAS</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5 pb-3 border-b border-mist text-xs font-medium text-anthracite">
+                        <div class="flex flex-wrap gap-4">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>Disponible</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-champagne inline-block"></span>Exclusivité</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>Vendu</span>
+                        </div>
+                        <label class="flex items-center gap-2 cursor-pointer select-none min-h-[32px]">
+                            <input type="checkbox" id="map-show-sold" onchange="filterProperties()" class="accent-[#101B2B] w-4 h-4 rounded">
+                            <span>Afficher les vendus</span>
+                        </label>
+                    </div>
+
+                    <div id="map-box" class="relative w-full min-h-[280px] rounded-xl overflow-hidden border border-mist bg-navy select-none">
+                        <img id="map-img" alt="Carte immobilière" class="w-full block transition-transform duration-150" draggable="false">
+                        <div id="map-empty" class="hidden absolute inset-0 flex items-center justify-center text-center text-xs text-ivory/80 p-6">
+                            Image de carte introuvable : placez le fichier de carte configuré à côté du site.
+                        </div>
+                        <div id="map-pins" class="absolute inset-0 pointer-events-none transition-transform duration-150"></div>
+                    </div>
+                </div>
+
+                <!-- Panneau Sectoriel (5 colonnes) -->
+                <div class="lg:col-span-5 atelier-panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-start justify-between border-b border-mist pb-5 mb-5 gap-3">
+                            <div>
+                                <span class="text-[11px] font-mono font-semibold uppercase tracking-widest text-champagne">Analyse du Secteur</span>
+                                <h3 id="district-panel-title" class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">Tous les quartiers</h3>
+                            </div>
+                            <span id="district-panel-tier" class="px-3 py-1.5 rounded-lg bg-navy text-champagne font-semibold text-xs uppercase tracking-wider shrink-0">
+                                Île Complète
+                            </span>
+                        </div>
+
+                        <p id="district-panel-desc" class="text-sm text-anthracite/85 leading-relaxed mb-6">
+                            Vue d'ensemble du portefeuille immobilier Dynasty 8. Sélectionnez un repère sur la carte ou un secteur ci-dessous pour filtrer les biens.
+                        </p>
+
+                        <!-- Indicateurs Sectoriels -->
+                        <div class="grid grid-cols-2 gap-3.5 mb-6">
+                            <div class="p-4 rounded-xl bg-ivory border border-mist">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-anthracite/70 block">Biens dans la zone</span>
+                                <span id="district-stat-count" class="font-display text-3xl font-bold text-navy mt-0.5 block">0</span>
+                            </div>
+                            <div class="p-4 rounded-xl bg-ivory border border-mist">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-anthracite/70 block">Estimation Moyenne</span>
+                                <span id="district-stat-avg" class="font-display text-3xl font-bold text-champagne mt-0.5 block">$0</span>
+                            </div>
+                        </div>
+
+                        <!-- Sélecteur de Secteurs -->
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-anthracite/75 block mb-3">Filtrer par secteur :</span>
+                            <div class="flex flex-wrap gap-2" id="district-quick-pills"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-mist">
+                        <a href="#catalogue" onclick="playSound('click')" class="w-full min-h-[46px] py-3.5 rounded-xl bg-navy hover:bg-navyLight text-ivory font-semibold text-xs uppercase tracking-widest transition-colors flex items-center justify-center gap-2.5">
+                            <span>Consulter la collection</span>
+                            <i class="fa-solid fa-arrow-down text-champagne"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 02 / COLLECTION & CATALOGUE IMMOBILIER     -->
+        <!-- ========================================== -->
+        <section id="catalogue" class="py-14 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="flex flex-col gap-6 mb-10">
+                <div class="flex flex-col md:flex-row md:items-end justify-between pb-6 border-b border-mist gap-4">
+                    <div>
+                        <span class="text-champagne text-xs font-mono font-semibold uppercase tracking-[0.22em] block mb-2">02 / PORTEFEUILLE IMMOBILIER</span>
+                        <h2 class="font-display text-3xl sm:text-5xl font-bold text-navy tracking-tight">
+                            Collection <span id="active-district-label" class="text-champagne italic">San Andreas</span>
+                        </h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-anthracite/75 max-w-md">Affinez votre recherche par statut, transaction ou budget, puis ouvrez la fiche d'un bien pour préparer une visite.</p>
+                </div>
+
+                <!-- Barre de Filtres Unifiée -->
+                <div id="catalogue-filters" class="atelier-panel rounded-2xl p-4 shadow-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div class="relative lg:col-span-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-anthracite/50 text-xs"></i>
+                            <input type="text" id="search-input" oninput="const hs = document.getElementById('hero-search-input'); if (hs && hs.value !== this.value) hs.value = this.value; filterProperties();" placeholder="Mot-clé, quartier, garage..." class="w-full min-h-[44px] pl-9 pr-4 py-2.5 rounded-xl bg-ivory border border-mist focus:border-champagne outline-none text-sm text-navy placeholder-anthracite/50">
+                        </div>
+
+                        <select id="status-filter" onchange="filterProperties(); playSound('click')" aria-label="Filtrer par statut" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-ivory border border-mist focus:border-champagne outline-none text-sm text-navy font-medium">
+                            <option value="ALL">Tous les statuts</option>
+                            <option value="NOUVEAU">Nouveautés</option>
+                            <option value="EXCLUSIVITÉ">Exclusivités VIP</option>
+                            <option value="DISPONIBLE">Disponibles (Non vendus)</option>
+                            <option value="VENDU">Biens Vendus</option>
+                        </select>
+
+                        <select id="type-filter" onchange="filterProperties(); playSound('click')" aria-label="Filtrer par type de transaction" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-ivory border border-mist focus:border-champagne outline-none text-sm text-navy font-medium">
+                            <option value="ALL">Achat &amp; Location</option>
+                            <option value="ACHAT">Achat</option>
+                            <option value="LOCATION">Location</option>
+                        </select>
+
+                        <select id="budget-filter" onchange="filterProperties(); playSound('click')" aria-label="Filtrer par budget" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-ivory border border-mist focus:border-champagne outline-none text-sm text-navy font-medium">
+                            <option value="ALL">Tous budgets</option>
+                            <option value="500000">&le; $500K</option>
+                            <option value="1000000">&le; $1M</option>
+                            <option value="2000000">&le; $2M</option>
+                            <option value="MAX">&gt; $2M</option>
+                        </select>
+
+                        <select id="sort-select" onchange="filterProperties(); playSound('click')" aria-label="Trier les propriétés" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-ivory border border-mist focus:border-champagne outline-none text-sm text-navy font-medium">
+                            <option value="newest">Tri : Récents</option>
+                            <option value="price-asc">Prix : Croissant</option>
+                            <option value="price-desc">Prix : Décroissant</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grille des Cartes Immobilières -->
+            <div id="properties-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+
+            <!-- Catalogue vide : aucune annonce publiée -->
+            <div id="catalogue-empty" class="hidden atelier-panel rounded-2xl p-12 sm:p-16 text-center shadow-sm">
+                <div class="mx-auto w-16 h-16 rounded-2xl bg-navy text-champagne flex items-center justify-center mb-5 border border-champagne/40">
+                    <i class="fa-solid fa-house-chimney text-2xl"></i>
+                </div>
+                <h3 class="font-display text-3xl font-bold text-navy">Aucune annonce pour le moment</h3>
+                <p class="text-sm text-anthracite/75 mt-2 max-w-md mx-auto leading-relaxed">Notre collection est en cours de préparation. Revenez bientôt ou contactez-nous pour être informé des prochaines propriétés.</p>
+                <a href="#contact" onclick="playSound('click')" class="mt-6 inline-flex min-h-[46px] px-7 py-3 rounded-xl bg-navy hover:bg-navyLight text-ivory font-semibold text-xs uppercase tracking-[0.15em] transition-colors items-center gap-2.5">
+                    <span>Nous contacter</span>
+                    <i class="fa-solid fa-arrow-right text-champagne"></i>
+                </a>
+            </div>
+
+            <!-- État Vide (filtres sans résultat) -->
+            <div id="no-results" class="hidden atelier-panel rounded-2xl p-12 text-center shadow-sm">
+                <i class="fa-solid fa-building-circle-xmark text-4xl text-anthracite/35 mb-3"></i>
+                <h3 class="font-display text-2xl font-bold text-navy">Aucune propriété trouvée</h3>
+                <p class="text-sm text-anthracite/75 mt-1">Modifiez vos critères de recherche ou réinitialisez le secteur sur la carte.</p>
+                <button type="button" onclick="resetAllFilters()" class="mt-5 min-h-[44px] px-6 py-3 rounded-xl bg-navy hover:bg-navyLight text-ivory font-semibold text-xs uppercase tracking-wider transition-colors">Réinitialiser les filtres</button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 03 / CONTACT                              -->
+        <!-- ========================================== -->
+        <section id="contact" class="py-16 lg:py-24 border-t border-mist bg-white reveal">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+                    <!-- Texte -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ivory border border-champagne/45 text-navy text-xs font-mono font-semibold uppercase tracking-widest">
+                            <span>03 / CONTACT</span>
+                        </div>
+
+                        <h2 class="font-display text-4xl sm:text-6xl font-bold text-navy leading-[1.05] tracking-tight">
+                            Parlons de votre <span class="text-champagne italic">projet</span>
+                        </h2>
+
+                        <p class="text-anthracite/80 text-base sm:text-lg leading-relaxed max-w-lg">
+                            Une question sur un bien, une demande de visite ou un projet particulier&nbsp;? Rejoignez-nous sur Discord et écrivez-nous directement.
+                        </p>
+
+                        <div class="flex flex-wrap gap-3.5 pt-2">
+                            <a id="discord-link" href="#contact" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="contact-btn min-h-[52px] px-8 py-3.5 rounded-xl bg-navy hover:bg-navyLight text-ivory font-bold text-xs sm:text-sm uppercase tracking-[0.14em] shadow-xl transition-all flex items-center gap-3">
+                                <i class="fa-brands fa-discord text-champagne text-lg"></i>
+                                <span>Rejoindre le Discord</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-champagne"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Cartes d'information -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="atelier-card rounded-2xl p-6 bg-ivory flex items-start gap-5">
+                            <div class="w-12 h-12 rounded-xl bg-navy text-champagne flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-key"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-navy text-2xl">Renseignements &amp; Visites</h4>
+                                <p class="text-sm text-anthracite/75 mt-1 leading-relaxed">Posez vos questions sur une propriété ou demandez une visite privée, nous vous répondons sur Discord.</p>
+                            </div>
+                        </div>
+                        <div class="atelier-card rounded-2xl p-6 bg-ivory flex items-start gap-5">
+                            <div class="w-12 h-12 rounded-xl bg-navy text-champagne flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-handshake"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-navy text-2xl">Partenariats &amp; Collaborations</h4>
+                                <p class="text-sm text-anthracite/75 mt-1 leading-relaxed">Un projet commun ou une proposition particulière&nbsp;? Contactez-nous, nous étudions chaque demande.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- PIED DE PAGE ÉDITORIAL                     -->
+    <!-- ========================================== -->
+    <footer class="bg-navy text-ivory/80 border-t border-champagne/25 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+            <div class="flex items-center gap-3">
+                <span class="font-display font-bold text-2xl text-ivory">DYNASTY <span class="text-champagne">8</span> IMMO</span>
+                <span class="text-ivory/50">&bull;</span>
+                <span>Maison Immobilière &amp; Propriétés d'Exception</span>
+            </div>
+            <p class="font-mono text-[11px] text-ivory/55">Contact via Discord</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODALE DÉTAIL PROPRIÉTÉ + GALERIE          -->
+    <!-- ========================================== -->
+    <div id="property-modal" role="dialog" aria-modal="true" aria-label="Fiche du bien" class="fixed inset-0 z-50 hidden bg-navy/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white text-anthracite rounded-2xl max-w-4xl w-full overflow-hidden border border-mist shadow-2xl my-auto">
+
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- Colonne Gauche : Galerie Multi-Photos -->
+                <div class="lg:col-span-6 bg-navy flex flex-col justify-between relative">
+                    <div class="relative h-64 sm:h-80 lg:h-full min-h-[290px]">
+                        <img id="modal-main-img" src="" alt="Bien" title="Cliquer pour zoomer en plein écran" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-transparent to-navy/35 pointer-events-none"></div>
+
+                        <div id="modal-status-badge" class="absolute top-4 left-4"></div>
+
+                        <!-- Miniatures Galerie -->
+                        <div id="modal-thumbnails" class="absolute bottom-3 left-3 right-3 flex gap-2 overflow-x-auto pb-1"></div>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Fiche Détaillée -->
+                <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between max-h-[88vh] overflow-y-auto bg-white">
+                    <div>
+                        <div class="flex justify-between items-start gap-3">
+                            <div>
+                                <p id="modal-district" class="text-xs font-mono font-semibold uppercase tracking-widest text-champagne"></p>
+                                <h3 id="modal-title" class="font-display text-2xl sm:text-3xl font-bold text-navy mt-0.5 leading-tight"></h3>
+                            </div>
+                            <button type="button" onclick="closePropertyModal()" aria-label="Fermer la fiche" class="w-11 h-11 rounded-xl bg-ivory hover:bg-mist text-navy flex items-center justify-center shrink-0 border border-mist">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div class="mt-4 pb-4 border-b border-mist flex items-baseline gap-3">
+                            <span id="modal-price" class="font-display text-3xl sm:text-4xl font-bold text-navy"></span>
+                            <span id="modal-price-label" class="text-xs text-anthracite/70 font-semibold uppercase tracking-wider">Prix Net Agence</span>
+                        </div>
+
+                        <!-- Caractéristiques Clés -->
+                        <div class="grid grid-cols-3 gap-2.5 my-5 text-center">
+                            <div class="p-3 rounded-xl bg-ivory border border-mist">
+                                <span class="text-[11px] font-semibold uppercase text-anthracite/70 block">Chambres</span>
+                                <span id="modal-rooms" class="font-bold text-navy text-base mt-0.5 block"></span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-ivory border border-mist">
+                                <span class="text-[11px] font-semibold uppercase text-anthracite/70 block">Garage</span>
+                                <span id="modal-garage" class="font-bold text-navy text-base mt-0.5 block"></span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-ivory border border-mist">
+                                <span class="text-[11px] font-semibold uppercase text-anthracite/70 block">Référence</span>
+                                <span id="modal-ref" class="font-mono font-bold text-champagne text-base mt-0.5 block"></span>
+                            </div>
+                        </div>
+
+                        <p id="modal-desc" class="text-sm text-anthracite/85 leading-relaxed mb-6"></p>
+                    </div>
+
+                    <!-- Bouton Action RDV -->
+                    <button type="button" onclick="copyAppointmentMessage()" onmouseenter="playSound('hover')" class="w-full min-h-[48px] py-3.5 px-5 rounded-xl bg-navy hover:bg-navyLight text-ivory font-bold text-xs sm:text-sm uppercase tracking-wider shadow transition-colors flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-clipboard-check text-champagne text-base"></i>
+                        <span>Copier la Fiche de Demande / Visite</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VISIONNEUSE ZOOM & PANORAMIQUE (PHOTOS & CARTE) -->
+    <!-- ========================================== -->
+    <div id="d8-lightbox-modal" role="dialog" aria-modal="true" aria-label="Visionneuse haute précision" class="fixed inset-0 z-[70] hidden bg-[#101B2B]/92 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6 select-none">
+        <div class="flex items-center justify-between gap-3 bg-[#192942]/95 border border-[#C6A66B]/35 rounded-2xl px-4 py-3 text-[#F8F7F4] shadow-xl">
+            <div class="min-w-0">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-[#C6A66B]">Inspection Visuelle &bull; Zoom &amp; Déplacement</p>
+                <h4 id="d8-lb-title" class="font-display text-lg sm:text-xl font-bold truncate">Aperçu</h4>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="d8ZoomStep(-0.35)" aria-label="Dézoomer" class="min-w-10 min-h-10 px-2.5 rounded-xl bg-[#101B2B] hover:bg-white/10 border border-white/15 text-[#F8F7F4] text-xs font-bold">
+                    <i class="fa-solid fa-magnifying-glass-minus text-[#C6A66B]"></i>
+                </button>
+                <button type="button" onclick="d8ResetZoom()" id="d8-lb-zoom-label" title="Réinitialiser le zoom" class="min-w-14 min-h-10 px-2.5 rounded-xl bg-[#101B2B] hover:bg-white/10 border border-[#C6A66B]/40 text-[#C6A66B] text-xs font-bold tabular-nums">
+                    100%
+                </button>
+                <button type="button" onclick="d8ZoomStep(0.35)" aria-label="Zoomer" class="min-w-10 min-h-10 px-2.5 rounded-xl bg-[#101B2B] hover:bg-white/10 border border-white/15 text-[#F8F7F4] text-xs font-bold">
+                    <i class="fa-solid fa-magnifying-glass-plus text-[#C6A66B]"></i>
+                </button>
+                <button type="button" onclick="closeD8Lightbox()" aria-label="Fermer la visionneuse" class="min-w-10 min-h-10 px-3 rounded-xl bg-[#C6A66B] hover:bg-[#B39154] text-[#101B2B] text-xs font-bold ml-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="d8-lb-stage" onwheel="d8HandleWheel(event)" onpointerdown="d8StartPan(event)" onpointermove="d8MovePan(event)" onpointerup="d8EndPan(event)" onpointercancel="d8EndPan(event)" ondblclick="d8ToggleDoubleZoom(event)" class="relative flex-1 my-3 rounded-2xl bg-[#101B2B] border border-[#EAECEF]/15 overflow-hidden flex items-center justify-center touch-none cursor-grab active:cursor-grabbing">
+            <div id="d8-lb-transform" class="relative inline-block will-change-transform" style="transform: translate(0px, 0px) scale(1); transform-origin: center center;">
+                <img id="d8-lb-img" src="" alt="" draggable="false" class="max-h-[70vh] max-w-[90vw] w-auto h-auto object-contain block rounded-lg shadow-2xl">
+                <div id="d8-lb-pins" class="hidden absolute inset-0"></div>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#192942]/95 border border-white/10 rounded-2xl px-4 py-2.5 text-xs text-[#F8F7F4]/80">
+            <div id="d8-lb-thumbs" class="flex items-center gap-2 overflow-x-auto max-w-full"></div>
+            <div class="flex items-center gap-3 shrink-0 text-[11px] text-[#F8F7F4]/65">
+                <span><i class="fa-solid fa-mouse text-[#C6A66B] mr-1"></i>Molette ou double-clic pour zoomer</span>
+                <span class="hidden md:inline"><i class="fa-solid fa-hand text-[#C6A66B] mr-1"></i>Glisser pour déplacer</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT : CATALOGUE, CARTE, MODALE, CV  -->
+    <!-- ========================================== -->
+    <script>
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // --- 1. AUDIO D'INTERFACE SUBTIL ---
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'hover') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.04);
+                    gain.gain.setValueAtTime(0.018, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                    osc.start(now);
+                    osc.stop(now + 0.045);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+                    gain.gain.setValueAtTime(0.045, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+                    osc.start(now);
+                    osc.stop(now + 0.085);
+                } else if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    osc.frequency.setValueAtTime(783.99, now + 0.16);
+                    gain.gain.setValueAtTime(0.045, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                }
+            } catch (e) {}
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('audio-icon');
+            const btn = document.getElementById('audio-toggle-btn');
+            if (audioEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-sm';
+                btn.classList.add('text-champagne');
+                btn.classList.remove('text-ivory/45');
+                playSound('click');
+                showToast('Effets sonores activés', 'info');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-sm';
+                btn.classList.remove('text-champagne');
+                btn.classList.add('text-ivory/45');
+                showToast('Effets sonores coupés', 'info');
+            }
+        }
+
+        // --- 2. DONNÉES DES SECTEURS ---
+        const DISTRICTS_INFO = {
+            'Tous': {
+                tier: 'Île Complète',
+                desc: 'Vue d\'ensemble du portefeuille immobilier Dynasty 8. Sélectionnez un repère sur la carte ou un secteur ci-dessous pour filtrer les biens.',
+            },
+            'Vinewood Hills': {
+                tier: 'Prestige & Vue',
+                desc: 'Propriétés sur les hauteurs offrant panoramas dégagés, volumes généreux, espaces extérieurs soignés et prestations haut de gamme.',
+            },
+            'Rockford Hills': {
+                tier: 'Résidentiel Prisé',
+                desc: 'Résidences soignées dans un environnement calme et recherché, à proximité des axes principaux et commodités.',
+            },
+            'Vespucci Canals': {
+                tier: 'Bord de Mer & Canaux',
+                desc: 'Maisons contemporaines proches du littoral et des canaux, pensées pour un cadre de vie lumineux et balnéaire.',
+            },
+            'Del Perro': {
+                tier: 'Front de Mer',
+                desc: 'Appartements et résidences situés à proximité de la côte, alliant confort moderne et accès rapide au front de mer.',
+            },
+            'Mirror Park': {
+                tier: 'Résidentiel Moderne',
+                desc: 'Quartier résidentiel équilibré autour d\'un cadre verdoyant, apprécié pour sa tranquillité et ses espaces de stationnement.',
+            },
+            'Sandy Shores': {
+                tier: 'Grands Espaces',
+                desc: 'Propriétés spacieuses avec terrains ou hangars adaptés aux besoins de stockage, d\'activité ou de stationnement.',
+            },
+            'Paleto Bay': {
+                tier: 'Côte & Nature',
+                desc: 'Biens situés dans un secteur paisible entre nature et littoral, idéaux pour la quiétude et les grands espaces.',
+            }
+        };
+
+        // --- 3. CATALOGUE INITIAL (VIDE : aucune annonce) ---
+        const DEFAULT_PROPERTIES = [];
+
+        // >>> Colle ici ton lien Discord, ex. 'https://discord.gg/xxxxxxx' <<<
+        const DISCORD_URL = '';
+
+        // --- 4. ÉTAT & CHARGEMENT ---
+        const store = {
+            get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+            set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+        };
+        let properties = [];
+        let settings = {
+            githubRepo: '',
+            githubToken: '',
+            mapImage: 'carte-gta5.jpg',
+            agencyContact: 'Direction Dynasty 8 Immo'
+        };
+        let selectedDistrict = 'Tous';
+        let activeModalProperty = null;
+        let localMapData = null;
+        let modalOpener = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadData();
+            try {
+                const res = await fetch('catalogue.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const d = await res.json();
+                    if (Array.isArray(d.properties) && d.properties.length > 0) {
+                        properties = d.properties;
+                    }
+                    if (d.settings) {
+                        settings = Object.assign(settings, d.settings);
+                    }
+                }
+            } catch {
+                // Repli propre sur DEFAULT_PROPERTIES / localStorage
+            }
+            updateGlobalStats();
+            setMapImages();
+            renderDistrictPills();
+            selectDistrict('Tous', false);
+            setupScrollReveal();
+            setupContactLink();
+            if (location.hash.startsWith('#bien-')) {
+                openPropertyModal(decodeURIComponent(location.hash.slice(6)));
+            }
+        });
+
+        function setupContactLink() {
+            const a = document.getElementById('discord-link');
+            if (!a) return;
+            if (DISCORD_URL) {
+                a.href = DISCORD_URL;
+            } else {
+                a.removeAttribute('target');
+                a.addEventListener('click', e => {
+                    e.preventDefault();
+                    showToast('Lien Discord bientôt disponible.', 'info');
+                });
+            }
+        }
+
+        function loadData() {
+            const p = store.get('d8_v3_properties');
+            const s = store.get('d8_v2_settings');
+            try { properties = p ? JSON.parse(p) : [...DEFAULT_PROPERTIES]; } catch { properties = [...DEFAULT_PROPERTIES]; }
+            if (!Array.isArray(properties) || !properties.length) properties = [...DEFAULT_PROPERTIES];
+            try { if (s) settings = Object.assign(settings, JSON.parse(s)); } catch {}
+            updateGlobalStats();
+        }
+
+        function saveData() {
+            store.set('d8_v3_properties', JSON.stringify(properties));
+            store.set('d8_v2_settings', JSON.stringify(settings));
+            updateGlobalStats();
+        }
+
+        function updateGlobalStats() {
+            const availableCount = properties.filter(p => p.status !== 'VENDU').length;
+            const exclusiveCount = properties.filter(p => p.status === 'EXCLUSIVITÉ').length;
+            const availEl = document.getElementById('hero-stat-available');
+            const exclEl = document.getElementById('hero-stat-exclusive');
+            if (availEl) availEl.textContent = availableCount;
+            if (exclEl) exclEl.textContent = exclusiveCount;
+            const empty = properties.length === 0;
+            document.getElementById('hero-stat-available-wrap')?.classList.toggle('hidden', empty);
+            document.getElementById('hero-stat-exclusive-wrap')?.classList.toggle('hidden', empty);
+            const sec = document.getElementById('hero-stat-sectors-wrap');
+            if (sec) {
+                sec.classList.toggle('border-l', !empty);
+                sec.classList.toggle('pl-6', !empty);
+            }
+            document.getElementById('hero-search-bar')?.classList.toggle('hidden', empty);
+            renderHeroFeatured();
+        }
+
+        function formatUSD(val) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(val) || 0);
+        }
+
+        function priceLabel(p) {
+            return formatUSD(p.price) + (p.type === 'LOCATION' ? ' / ' + (p.rentPeriod || 'semaine') : '');
+        }
+
+        // --- 5. LOGIQUE CARTE DES SECTEURS ---
+        function renderDistrictPills() {
+            const container = document.getElementById('district-quick-pills');
+            if (!container) return;
+            const districts = Object.keys(DISTRICTS_INFO);
+            container.innerHTML = districts.map(d => {
+                const safeD = escapeHTML(d);
+                return `<button type="button" onclick="selectDistrict('${safeD}')" data-district-pill="${safeD}" class="min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-colors ${d === selectedDistrict ? 'bg-navy text-champagne border-navy' : 'bg-ivory text-anthracite border-mist hover:border-champagne'}">
+                    ${safeD}
+                </button>`;
+            }).join('');
+        }
+
+        function selectDistrict(district, playAudio = true) {
+            if (playAudio) playSound('click');
+            selectedDistrict = district;
+
+            renderDistrictPills();
+
+            const info = DISTRICTS_INFO[district] || DISTRICTS_INFO['Tous'];
+            document.getElementById('district-panel-title').textContent = district === 'Tous' ? 'Tous les quartiers' : district;
+            document.getElementById('district-panel-tier').textContent = info.tier;
+            document.getElementById('district-panel-desc').textContent = info.desc;
+            document.getElementById('active-district-label').textContent = district === 'Tous' ? 'San Andreas' : district;
+
+            const zoneProps = district === 'Tous' ? properties : properties.filter(p => p.district === district);
+            document.getElementById('district-stat-count').textContent = zoneProps.length;
+
+            const avgPrice = zoneProps.length > 0
+                ? Math.round(zoneProps.reduce((sum, item) => sum + (Number(item.price) || 0), 0) / zoneProps.length)
+                : 0;
+            document.getElementById('district-stat-avg').textContent = zoneProps.length ? formatUSD(avgPrice) : '—';
+
+            filterProperties();
+        }
+
+        function setMapImages() {
+            const name = settings.mapImage || 'carte-gta5.jpg';
+            const first = localMapData || name;
+            const i = document.getElementById('map-img');
+            if (!i) return;
+            let retried = false;
+            i.onerror = () => {
+                if (!retried && settings.githubRepo && !/^(https?:|data:)/.test(first)) {
+                    retried = true;
+                    i.src = `https://raw.githubusercontent.com/${settings.githubRepo}/HEAD/${name}`;
+                    return;
+                }
+                i.classList.add('hidden');
+                document.getElementById('map-empty')?.classList.remove('hidden');
+            };
+            i.onload = () => {
+                i.classList.remove('hidden');
+                document.getElementById('map-empty')?.classList.add('hidden');
+            };
+            i.src = first;
+        }
+
+        function renderMapPins(list) {
+            const box = document.getElementById('map-pins');
+            if (!box) return;
+            box.innerHTML = list.filter(p => typeof p.x === 'number' && typeof p.y === 'number' && (p.status !== 'VENDU' || document.getElementById('map-show-sold')?.checked)).map(p => {
+                const c = p.status === 'VENDU' ? '#DC2626' : p.status === 'EXCLUSIVITÉ' ? '#C6A66B' : '#059669';
+                const t = escapeHTML(`${p.title} — ${priceLabel(p)}`);
+                const safeId = escapeHTML(p.id);
+                return `<button type="button" onclick="openPropertyModal('${safeId}')" onmouseenter="playSound('hover')" title="${t}" aria-label="${t}" class="pointer-events-auto group absolute w-11 h-11 -ml-[22px] -mt-[22px] flex items-center justify-center" style="left:${p.x}%;top:${p.y}%"><span class="relative pin-halo block w-5 h-5 rounded-full border-2 border-navy transition-transform group-hover:scale-125 group-focus-visible:scale-125" style="background:${c};color:${c};box-shadow:0 0 0 3px rgba(248,247,244,0.9)"></span></button>`;
+            }).join('');
+        }
+
+        // --- 6. CATALOGUE & BADGES ---
+        function getStatusBadgeHTML(status) {
+            if (status === 'NOUVEAU') {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-navy text-champagne font-bold text-[11px] uppercase tracking-wider border border-champagne/45 shadow">
+                    <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span> NOUVEAU
+                </span>`;
+            }
+            if (status === 'EXCLUSIVITÉ') {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg badge-shimmer text-navy font-bold text-[11px] uppercase tracking-wider shadow">
+                    <i class="fa-solid fa-crown"></i> EXCLUSIVITÉ
+                </span>`;
+            }
+            if (status === 'VENDU') {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-700 text-white font-bold text-[11px] uppercase tracking-widest shadow">
+                    <i class="fa-solid fa-check"></i> VENDU
+                </span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/95 text-navy font-semibold text-[11px] uppercase tracking-wider border border-mist shadow-sm">
+                DISPONIBLE
+            </span>`;
+        }
+
+        function filterProperties() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('status-filter').value;
+            const sortBy = document.getElementById('sort-select').value;
+            const budget = document.getElementById('budget-filter').value;
+            const type = document.getElementById('type-filter').value;
+
+            let list = properties.filter(p => {
+                const matchDistrict = selectedDistrict === 'Tous' || p.district === selectedDistrict;
+                const matchQuery = (p.title || '').toLowerCase().includes(query) || (p.district || '').toLowerCase().includes(query) || (p.description || '').toLowerCase().includes(query);
+                const matchStatus = statusFilter === 'ALL'
+                    ? true
+                    : statusFilter === 'DISPONIBLE'
+                        ? p.status !== 'VENDU'
+                        : p.status === statusFilter;
+                const matchBudget = budget === 'ALL' || (budget === 'MAX' ? p.price > 2000000 : p.price <= Number(budget));
+                const matchType = type === 'ALL' || (p.type || 'ACHAT') === type;
+                return matchDistrict && matchQuery && matchStatus && matchBudget && matchType;
+            });
+
+            if (sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
+            if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
+
+            renderProperties(list);
+        }
+
+        function resetAllFilters() {
+            document.getElementById('search-input').value = '';
+            const heroSearch = document.getElementById('hero-search-input');
+            if (heroSearch) heroSearch.value = '';
+            document.getElementById('status-filter').value = 'ALL';
+            document.getElementById('sort-select').value = 'newest';
+            document.getElementById('budget-filter').value = 'ALL';
+            document.getElementById('type-filter').value = 'ALL';
+            selectDistrict('Tous');
+        }
+
+        function renderHeroFeatured() {
+            const card = document.getElementById('hero-card');
+            if (!card) return;
+            const p = properties.find(x => x.featured && x.status !== 'VENDU') || properties.find(x => x.status !== 'VENDU');
+            card.parentElement.classList.toggle('hidden', !p);
+            if (!p) return;
+            card.onclick = () => openPropertyModal(p.id);
+            document.getElementById('hero-img').src = (p.images && p.images[0]) || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80';
+            document.getElementById('hero-district').textContent = p.district;
+            document.getElementById('hero-title').textContent = p.title;
+            document.getElementById('hero-price').textContent = priceLabel(p);
+            document.getElementById('hero-rooms').textContent = `${p.rooms} chambres`;
+            document.getElementById('hero-garage').textContent = `Garage ${p.garage} places`;
+            document.getElementById('hero-type').textContent = p.type === 'LOCATION' ? 'Location' : 'Achat';
+        }
+
+        function renderProperties(list) {
+            renderMapPins(list);
+            const grid = document.getElementById('properties-grid');
+            const noResults = document.getElementById('no-results');
+            const emptyCatalogue = document.getElementById('catalogue-empty');
+            const filtersBar = document.getElementById('catalogue-filters');
+            const hasNothing = properties.length === 0;
+
+            if (emptyCatalogue) emptyCatalogue.classList.toggle('hidden', !hasNothing);
+            if (filtersBar) filtersBar.classList.toggle('hidden', hasNothing);
+
+            if (hasNothing) {
+                grid.innerHTML = '';
+                noResults.classList.add('hidden');
+                return;
+            }
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+            grid.innerHTML = list.map(prop => {
+                const isSold = prop.status === 'VENDU';
+                const drop = prop.oldPrice && prop.oldPrice > prop.price && !isSold;
+                const coverImg = (prop.images && prop.images[0]) ? prop.images[0] : 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80';
+                const safeId = escapeHTML(prop.id);
+                const safeTitle = escapeHTML(prop.title);
+                const safeDistrict = escapeHTML(prop.district);
+                const safeDesc = escapeHTML(prop.description);
+                const safeCover = escapeHTML(coverImg);
+
+                return `
+                <article onmouseenter="playSound('hover')" class="atelier-card rounded-2xl overflow-hidden flex flex-col justify-between group ${isSold ? 'opacity-75' : ''}">
+                    <div>
+                        <div class="relative aspect-[16/10] overflow-hidden bg-navy">
+                            <img src="${safeCover}" loading="lazy" alt="${safeTitle}" onerror="this.src='https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ${isSold ? 'grayscale' : ''}">
+                            <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-transparent to-navy/25"></div>
+
+                            <div class="absolute top-3.5 left-3.5 right-3.5 flex justify-between items-center">
+                                ${getStatusBadgeHTML(prop.status)}
+                                <span class="px-2.5 py-1 rounded-lg bg-navy/85 font-mono text-[11px] font-medium text-ivory/90 border border-white/15">
+                                    ${safeId}
+                                </span>
+                            </div>
+
+                            ${isSold ? `
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <div class="px-6 py-2 border-2 border-red-500 text-red-100 font-display font-bold text-2xl uppercase tracking-widest -rotate-6 bg-navy/85 rounded-xl shadow-xl">
+                                    VENDU
+                                </div>
+                            </div>` : ''}
+
+                            <div class="absolute bottom-3 left-4 right-4 flex justify-between items-end">
+                                <div class="flex flex-col">
+                                    ${drop ? `<span class="text-xs text-ivory/75 line-through">${formatUSD(prop.oldPrice)}</span><span class="mb-1 w-fit px-2 py-0.5 rounded bg-red-700 text-white text-[11px] font-bold uppercase tracking-wider">Baisse -${Math.round((1 - prop.price / prop.oldPrice) * 100)}%</span>` : ''}
+                                    <span class="font-display text-2xl sm:text-3xl font-bold ${isSold ? 'text-ivory/65 line-through' : 'text-champagne'}">${escapeHTML(priceLabel(prop))}</span>
+                                </div>
+                                ${prop.images && prop.images.length > 1 ? `<span class="text-xs font-medium bg-navy/85 px-2.5 py-1 rounded-lg text-ivory border border-white/15"><i class="fa-solid fa-images text-champagne mr-1"></i>${prop.images.length}</span>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="p-6">
+                            <p class="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-champagne flex items-center gap-1.5 mb-1.5">
+                                <i class="fa-solid fa-location-dot"></i> ${safeDistrict}
+                            </p>
+                            <h3 class="font-display text-2xl font-bold text-navy group-hover:text-navyLight transition-colors line-clamp-1">${safeTitle}</h3>
+                            <p class="text-sm text-anthracite/80 mt-2 line-clamp-2 leading-relaxed">${safeDesc}</p>
+                        </div>
+                    </div>
+
+                    <div class="px-6 pb-6">
+                        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-anthracite mb-4 pt-3.5 border-t border-mist">
+                            <span class="px-3 py-1.5 rounded-lg bg-ivory border border-mist"><i class="fa-solid fa-bed text-champagne mr-1.5"></i>${escapeHTML(prop.rooms)} Chambres</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-ivory border border-mist"><i class="fa-solid fa-warehouse text-champagne mr-1.5"></i>${escapeHTML(prop.garage)} Places</span>
+                        </div>
+
+                        <button type="button" onclick="openPropertyModal('${safeId}')" class="w-full min-h-[44px] py-3 rounded-xl ${isSold ? 'bg-ivory text-anthracite hover:bg-mist border border-mist' : 'bg-navy hover:bg-navyLight text-ivory'} font-semibold text-xs uppercase tracking-[0.15em] transition-colors flex items-center justify-center gap-2">
+                            <span>${isSold ? 'Consulter l\'archive' : 'Découvrir le bien'}</span>
+                            <i class="fa-solid fa-arrow-right text-champagne"></i>
+                        </button>
+                    </div>
+                </article>
+            `}).join('');
+        }
+
+        // --- 7. MODALE DÉTAIL + GALERIE ---
+        function openPropertyModal(id) {
+            try { history.replaceState(null, '', '#bien-' + encodeURIComponent(id)); } catch {}
+            const prop = properties.find(p => p.id === id);
+            if (!prop) return;
+            playSound('click');
+            activeModalProperty = prop;
+
+            const imgs = (prop.images && prop.images.length > 0) ? prop.images : ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80'];
+            document.getElementById('modal-main-img').src = imgs[0];
+            document.getElementById('modal-main-img').alt = prop.title;
+            document.getElementById('modal-status-badge').innerHTML = getStatusBadgeHTML(prop.status);
+
+            const thumbsContainer = document.getElementById('modal-thumbnails');
+            if (imgs.length > 1) {
+                thumbsContainer.innerHTML = imgs.map((url, idx) => `
+                    <img src="${escapeHTML(url)}" onclick="switchModalImage('${escapeHTML(url)}', this)" alt="Aperçu ${idx + 1}" class="modal-thumb w-14 h-10 rounded-lg object-cover border-2 ${idx === 0 ? 'border-champagne' : 'border-white/50'} cursor-pointer hover:border-champagne transition-all">
+                `).join('');
+            } else {
+                thumbsContainer.innerHTML = '';
+            }
+
+            document.getElementById('modal-district').textContent = `${prop.district} • DYNASTY 8 IMMO`;
+            document.getElementById('modal-title').textContent = prop.title;
+            document.getElementById('modal-price').textContent = priceLabel(prop);
+            document.getElementById('modal-price-label').textContent = prop.type === 'LOCATION' ? 'Loyer' : 'Prix Net Agence';
+            document.getElementById('modal-rooms').textContent = prop.rooms;
+            document.getElementById('modal-garage').textContent = `${prop.garage} pl.`;
+            document.getElementById('modal-ref').textContent = prop.id;
+            document.getElementById('modal-desc').textContent = prop.description;
+
+            modalOpener = document.activeElement;
+            document.getElementById('property-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            document.querySelector('#property-modal button[aria-label="Fermer la fiche"]')?.focus();
+        }
+
+        function switchModalImage(url, thumbEl) {
+            playSound('click');
+            document.getElementById('modal-main-img').src = url;
+            document.querySelectorAll('.modal-thumb').forEach(el => {
+                el.classList.remove('border-champagne');
+                el.classList.add('border-white/50');
+            });
+            if (thumbEl) {
+                thumbEl.classList.remove('border-white/50');
+                thumbEl.classList.add('border-champagne');
+            }
+        }
+
+        function closePropertyModal() {
+            try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+            playSound('click');
+            document.getElementById('property-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            activeModalProperty = null;
+            if (modalOpener && modalOpener.focus) modalOpener.focus();
+            modalOpener = null;
+        }
+
+        function copyAppointmentMessage() {
+            if (!activeModalProperty) return;
+            const p = activeModalProperty;
+
+            const msg = `DEMANDE DE VISITE — DYNASTY 8 IMMO\n` +
+                        `• Réf. Bien : ${p.id} — ${p.title}\n` +
+                        `• Secteur : ${p.district}\n` +
+                        `• Type : ${p.type === 'LOCATION' ? 'Location' : 'Achat'}\n` +
+                        `• Prix : ${priceLabel(p)}\n` +
+                        `• Contact Agence : ${settings.agencyContact}`;
+
+            copyText(msg, 'Fiche de visite copiée dans le presse-papiers.');
+        }
+
+        // --- 9. NAVIGATION & UTILITAIRES ---
+        function switchView() {
+            document.getElementById('public-view')?.classList.remove('hidden');
+            selectDistrict(selectedDistrict, false);
+        }
+
+        document.addEventListener('keydown', e => {
+            const lb = document.getElementById('d8-lightbox-modal');
+            if (lb && !lb.classList.contains('hidden')) {
+                if (e.key === 'Escape') { e.preventDefault(); closeD8Lightbox(); }
+                else if (e.key === '+' || e.key === '=') { e.preventDefault(); d8ZoomStep(0.35); }
+                else if (e.key === '-') { e.preventDefault(); d8ZoomStep(-0.35); }
+                else if (e.key === '0') { e.preventDefault(); d8ResetZoom(); }
+                return;
+            }
+
+            const m = document.getElementById('property-modal');
+            if (!m) return;
+            if (e.key === 'Tab' && !m.classList.contains('hidden')) {
+                const f = [...m.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+                if (f.length) {
+                    const first = f[0], last = f[f.length - 1];
+                    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+                }
+                return;
+            }
+            if (e.key === 'Escape' && !m.classList.contains('hidden')) {
+                closePropertyModal();
+            }
+        });
+
+        document.getElementById('property-modal').addEventListener('click', e => {
+            if (e.target.id === 'property-modal') closePropertyModal();
+        });
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        async function copyText(text, toastMsg) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    playSound('success');
+                    showToast(toastMsg, 'success');
+                    return;
+                }
+            } catch {}
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                playSound('success');
+                showToast(toastMsg, 'success');
+            } catch {
+                showToast('Copie impossible.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colors = {
+                success: 'border-champagne bg-navy text-ivory',
+                error: 'border-red-500 bg-red-950 text-red-100',
+                info: 'border-champagne/70 bg-navy text-ivory'
+            };
+            const icons = {
+                success: 'fa-circle-check text-champagne',
+                error: 'fa-triangle-exclamation text-red-400',
+                info: 'fa-circle-info text-champagne'
+            };
+            el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 ${colors[type]}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type]} text-base shrink-0"></i><span>${escapeHTML(msg)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(24px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        function setupScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('visible');
+                });
+            }, { threshold: 0.08 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+    </script>
+
+    <!-- ========================================== -->
+    <!-- LOGIQUE ZOOM & PANORAMIQUE LIGHTBOX + CARTE -->
+    <!-- ========================================== -->
+    <script>
+    (function () {
+        const lbState = {
+            scale: 1,
+            minScale: 1,
+            maxScale: 5,
+            tx: 0,
+            ty: 0,
+            dragging: false,
+            startX: 0,
+            startY: 0,
+            moved: false,
+            items: [],
+            index: 0
+        };
+
+        function applyTransform() {
+            const el = document.getElementById('d8-lb-transform');
+            const label = document.getElementById('d8-lb-zoom-label');
+            if (el) {
+                el.style.transform = `translate(${lbState.tx}px, ${lbState.ty}px) scale(${lbState.scale})`;
+            }
+            if (label) {
+                label.textContent = `${Math.round(lbState.scale * 100)}%`;
+            }
+        }
+
+        function clampPan() {
+            const stage = document.getElementById('d8-lb-stage');
+            const img = document.getElementById('d8-lb-img');
+            if (!stage || !img) return;
+            const sRect = stage.getBoundingClientRect();
+            const baseW = img.clientWidth || sRect.width * 0.7;
+            const baseH = img.clientHeight || sRect.height * 0.7;
+            const maxX = Math.max(0, (baseW * lbState.scale - sRect.width) / 2 + 80);
+            const maxY = Math.max(0, (baseH * lbState.scale - sRect.height) / 2 + 80);
+            lbState.tx = Math.min(maxX, Math.max(-maxX, lbState.tx));
+            lbState.ty = Math.min(maxY, Math.max(-maxY, lbState.ty));
+        }
+
+        window.d8ResetZoom = function () {
+            lbState.scale = 1;
+            lbState.tx = 0;
+            lbState.ty = 0;
+            applyTransform();
+        };
+
+        window.d8ZoomStep = function (delta, clientX, clientY) {
+            const stage = document.getElementById('d8-lb-stage');
+            const prevScale = lbState.scale;
+            const nextScale = Math.min(lbState.maxScale, Math.max(lbState.minScale, Number((prevScale + delta).toFixed(2))));
+            if (nextScale === prevScale) return;
+
+            if (stage && typeof clientX === 'number' && typeof clientY === 'number') {
+                const rect = stage.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2 + lbState.tx;
+                const cy = rect.top + rect.height / 2 + lbState.ty;
+                const ratio = nextScale / prevScale;
+                lbState.tx = (clientX - cx) * (1 - ratio) + lbState.tx;
+                lbState.ty = (clientY - cy) * (1 - ratio) + lbState.ty;
+            }
+
+            lbState.scale = nextScale;
+            if (nextScale === 1) {
+                lbState.tx = 0;
+                lbState.ty = 0;
+            } else {
+                clampPan();
+            }
+            applyTransform();
+        };
+
+        window.d8HandleWheel = function (e) {
+            e.preventDefault();
+            const step = e.deltaY < 0 ? 0.3 : -0.3;
+            d8ZoomStep(step, e.clientX, e.clientY);
+        };
+
+        window.d8ToggleDoubleZoom = function (e) {
+            if (lbState.scale > 1.05) {
+                d8ResetZoom();
+            } else {
+                d8ZoomStep(1.5, e.clientX, e.clientY);
+            }
+        };
+
+        window.d8StartPan = function (e) {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            lbState.dragging = true;
+            lbState.moved = false;
+            lbState.startX = e.clientX - lbState.tx;
+            lbState.startY = e.clientY - lbState.ty;
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+        };
+
+        window.d8MovePan = function (e) {
+            if (!lbState.dragging) return;
+            const nx = e.clientX - lbState.startX;
+            const ny = e.clientY - lbState.startY;
+            if (Math.abs(nx - lbState.tx) > 3 || Math.abs(ny - lbState.ty) > 3) {
+                lbState.moved = true;
+            }
+            lbState.tx = nx;
+            lbState.ty = ny;
+            clampPan();
+            applyTransform();
+        };
+
+        window.d8EndPan = function (e) {
+            if (!lbState.dragging) return;
+            lbState.dragging = false;
+            try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+        };
+
+        function renderThumbs() {
+            const container = document.getElementById('d8-lb-thumbs');
+            if (!container) return;
+            if (lbState.items.length <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = lbState.items.map((item, idx) => `
+                <button type="button" onclick="d8SelectLightboxItem(${idx})" class="w-12 h-9 rounded-lg overflow-hidden border-2 shrink-0 ${idx === lbState.index ? 'border-[#C6A66B]' : 'border-white/25 opacity-65 hover:opacity-100'}">
+                    <img src="${escapeHTML(item.src)}" alt="${escapeHTML(item.label || 'Photo')}" class="w-full h-full object-cover">
+                </button>
+            `).join('');
+        }
+
+        window.d8SelectLightboxItem = function (idx) {
+            if (!lbState.items[idx]) return;
+            lbState.index = idx;
+            const current = lbState.items[idx];
+            const img = document.getElementById('d8-lb-img');
+            const title = document.getElementById('d8-lb-title');
+            const pinsEl = document.getElementById('d8-lb-pins');
+            if (img) {
+                img.src = current.src;
+                img.alt = current.label || 'Aperçu';
+            }
+            if (title) {
+                title.textContent = current.label || `Visuel ${idx + 1}/${lbState.items.length}`;
+            }
+            if (pinsEl) {
+                if (current.pinsHtml) {
+                    pinsEl.innerHTML = current.pinsHtml.replace(/onclick="openPropertyModal\(/g, 'onclick="closeD8Lightbox(); openPropertyModal(');
+                    pinsEl.classList.remove('hidden');
+                } else {
+                    pinsEl.innerHTML = '';
+                    pinsEl.classList.add('hidden');
+                }
+            }
+            renderThumbs();
+            d8ResetZoom();
+        };
+
+        window.openD8Lightbox = function (items, startIndex = 0) {
+            const list = Array.isArray(items) && items.length ? items : [];
+            if (!list.length || !list[0].src) return;
+            lbState.items = list;
+            const modal = document.getElementById('d8-lightbox-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            d8SelectLightboxItem(Math.min(Math.max(0, startIndex), list.length - 1));
+        };
+
+        window.closeD8Lightbox = function () {
+            const modal = document.getElementById('d8-lightbox-modal');
+            if (modal) modal.classList.add('hidden');
+            if (document.getElementById('property-modal')?.classList.contains('hidden')) document.body.style.overflow = '';
+            d8ResetZoom();
+        };
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input, select, textarea, label')) {
+                return;
+            }
+
+            const modalMainImg = e.target.closest('#modal-main-img');
+            if (modalMainImg && typeof activeModalProperty !== 'undefined' && activeModalProperty) {
+                const imgs = (activeModalProperty.images && activeModalProperty.images.length)
+                    ? activeModalProperty.images
+                    : [modalMainImg.src];
+                const currentIdx = Math.max(0, imgs.findIndex(u => u === modalMainImg.src));
+                openD8Lightbox(
+                    imgs.map((src, i) => ({ src, label: `${activeModalProperty.title} (${i + 1}/${imgs.length})` })),
+                    currentIdx
+                );
+                return;
+            }
+
+            const mapImg = e.target.closest('#map-img');
+            if (mapImg && mapImg.src && !mapImg.classList.contains('hidden')) {
+                const pinsSource = document.getElementById('map-pins');
+                const pinsHtml = pinsSource ? pinsSource.innerHTML : '';
+                openD8Lightbox([{
+                    src: mapImg.src,
+                    label: 'Carte Interactive — Vue détaillée',
+                    pinsHtml
+                }], 0);
+            }
+        });
+
+        function attachInlineZoom(boxId) {
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            let scale = 1, ox = 0, oy = 0, panning = false, sx = 0, sy = 0;
+
+            function apply() {
+                const img = box.querySelector('img');
+                const pins = box.querySelector('#map-pins');
+                const t = `translate(${ox}px, ${oy}px) scale(${scale})`;
+                if (img) { img.style.transformOrigin = 'center center'; img.style.transform = t; }
+                if (pins) { pins.style.transformOrigin = 'center center'; pins.style.transform = t; }
+            }
+
+            box.addEventListener('wheel', (e) => {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey) return;
+                e.preventDefault();
+                scale = Math.min(4, Math.max(1, Number((scale + (e.deltaY < 0 ? 0.35 : -0.35)).toFixed(2))));
+                if (scale === 1) { ox = 0; oy = 0; }
+                apply();
+            }, { passive: false });
+
+            box.addEventListener('pointerdown', (e) => {
+                if (scale <= 1 || e.target.closest('button')) return;
+                panning = true;
+                sx = e.clientX - ox;
+                sy = e.clientY - oy;
+            });
+
+            box.addEventListener('pointermove', (e) => {
+                if (!panning) return;
+                ox = e.clientX - sx;
+                oy = e.clientY - sy;
+                apply();
+            });
+
+            window.addEventListener('pointerup', () => { panning = false; });
+            box.addEventListener('dblclick', (e) => {
+                if (e.target.closest('button')) return;
+                scale = scale > 1 ? 1 : 2;
+                if (scale === 1) { ox = 0; oy = 0; }
+                apply();
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            attachInlineZoom('map-box');
+        });
+    })();
+    </script>
+</body>
+</html>
