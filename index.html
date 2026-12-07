@@ -378,7 +378,7 @@
                 <!-- Carte (7 colonnes) -->
                 <div class="lg:col-span-7 atelier-panel rounded-2xl p-4 sm:p-6 relative overflow-hidden flex flex-col justify-between min-h-[440px] shadow-sm">
                     <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-anthracite/80 mb-3 z-10">
-                        <span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-champagne"></span> Cliquez sur un repère pour ouvrir la fiche ou sur la carte pour zoomer</span>
+                        <span class="flex items-center gap-2 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-champagne"></span> Cliquez sur un repère pour ouvrir la fiche · boutons +/−, Ctrl + molette ou double-clic pour zoomer · glisser pour déplacer</span>
                         <span class="font-mono text-[11px] font-semibold text-navy">DYNASTY 8 &bull; ATLAS</span>
                     </div>
 
@@ -395,11 +395,20 @@
                     </div>
 
                     <div id="map-box" class="relative w-full min-h-[280px] rounded-xl overflow-hidden border border-mist bg-navy select-none">
-                        <img id="map-img" alt="Carte immobilière" class="w-full block transition-transform duration-150" draggable="false">
+                        <img id="map-img" alt="Carte immobilière" class="w-full block" draggable="false" decoding="async" fetchpriority="high">
+                        <div id="map-loading" class="absolute inset-0 flex items-center justify-center text-xs font-mono uppercase tracking-widest text-ivory/70 bg-navy pointer-events-none">
+                            <i class="fa-solid fa-circle-notch fa-spin text-champagne mr-2"></i> Chargement de la carte…
+                        </div>
+                        <div id="map-controls" class="absolute top-3 right-3 z-10 flex flex-col gap-1.5">
+                            <button type="button" onclick="mapZoom(1)" aria-label="Zoomer" class="w-10 h-10 rounded-xl bg-navy/90 hover:bg-navyLight border border-champagne/40 text-champagne backdrop-blur-md shadow transition-colors"><i class="fa-solid fa-plus"></i></button>
+                            <button type="button" onclick="mapZoom(-1)" aria-label="Dézoomer" class="w-10 h-10 rounded-xl bg-navy/90 hover:bg-navyLight border border-champagne/40 text-champagne backdrop-blur-md shadow transition-colors"><i class="fa-solid fa-minus"></i></button>
+                            <button type="button" onclick="mapZoom(0)" aria-label="Réinitialiser le zoom" class="w-10 h-10 rounded-xl bg-navy/90 hover:bg-navyLight border border-white/20 text-ivory backdrop-blur-md shadow transition-colors"><i class="fa-solid fa-compress"></i></button>
+                            <button type="button" onclick="mapFullscreen()" aria-label="Plein écran" class="w-10 h-10 rounded-xl bg-navy/90 hover:bg-navyLight border border-white/20 text-ivory backdrop-blur-md shadow transition-colors"><i class="fa-solid fa-expand"></i></button>
+                        </div>
                         <div id="map-empty" class="hidden absolute inset-0 flex items-center justify-center text-center text-xs text-ivory/80 p-6">
                             Image de carte introuvable : placez le fichier de carte configuré à côté du site.
                         </div>
-                        <div id="map-pins" class="absolute inset-0 pointer-events-none transition-transform duration-150"></div>
+                        <div id="map-pins" class="absolute inset-0 pointer-events-none"></div>
                     </div>
                 </div>
 
@@ -981,10 +990,14 @@
                     i.src = `https://raw.githubusercontent.com/${settings.githubRepo}/HEAD/${name}`;
                     return;
                 }
+                if (loader) loader.classList.add('hidden');
                 i.classList.add('hidden');
                 document.getElementById('map-empty')?.classList.remove('hidden');
             };
+            const loader = document.getElementById('map-loading');
+            if (loader) loader.classList.remove('hidden');
             i.onload = () => {
+                if (loader) loader.classList.add('hidden');
                 i.classList.remove('hidden');
                 document.getElementById('map-empty')?.classList.add('hidden');
             };
@@ -1547,45 +1560,129 @@
         function attachInlineZoom(boxId) {
             const box = document.getElementById(boxId);
             if (!box) return;
-            let scale = 1, ox = 0, oy = 0, panning = false, sx = 0, sy = 0;
+            const MAX = 40;
+            let scale = 1, tx = 0, ty = 0, moved = false;
+            const pointers = new Map();
+            let pinchDist = 0, dragStart = null;
 
-            function apply() {
-                const img = box.querySelector('img');
-                const pins = box.querySelector('#map-pins');
-                const t = `translate(${ox}px, ${oy}px) scale(${scale})`;
-                if (img) { img.style.transformOrigin = 'center center'; img.style.transform = t; }
-                if (pins) { pins.style.transformOrigin = 'center center'; pins.style.transform = t; pins.style.setProperty('--zoom', scale); }
+            const targets = () => [box.querySelector('img'), box.querySelector('#map-pins')].filter(Boolean);
+
+            function clamp() {
+                const w = box.clientWidth, h = box.clientHeight;
+                tx = Math.min(0, Math.max(w * (1 - scale), tx));
+                ty = Math.min(0, Math.max(h * (1 - scale), ty));
             }
 
-            box.addEventListener('wheel', (e) => {
-                if (!e.ctrlKey && !e.metaKey && !e.shiftKey) return;
-                e.preventDefault();
-                scale = Math.min(12, Math.max(1, Number((scale * Math.exp((e.deltaY < 0 ? 0.35 : -0.35) * 0.8)).toFixed(3))));
-                if (scale === 1) { ox = 0; oy = 0; }
+            function apply() {
+                const t = `translate(${tx}px, ${ty}px) scale(${scale})`;
+                targets().forEach(el => {
+                    el.style.transition = 'none';
+                    el.style.transformOrigin = '0 0';
+                    el.style.transform = t;
+                    el.style.willChange = scale > 1 ? 'transform' : 'auto';
+                });
+                const pins = box.querySelector('#map-pins');
+                if (pins) pins.style.setProperty('--zoom', scale);
+                box.style.cursor = scale > 1 ? 'grab' : '';
+                box.style.touchAction = scale > 1 ? 'none' : 'pan-y';
+            }
+
+            // Zoom centré sur un point (coordonnées écran) : le point visé reste sous le curseur
+            function zoomAt(factor, clientX, clientY) {
+                const rect = box.getBoundingClientRect();
+                const next = Math.min(MAX, Math.max(1, Number((scale * factor).toFixed(3))));
+                if (next === scale) return;
+                const fx = (typeof clientX === 'number' ? clientX - rect.left : rect.width / 2);
+                const fy = (typeof clientY === 'number' ? clientY - rect.top : rect.height / 2);
+                const ratio = next / scale;
+                tx = fx - (fx - tx) * ratio;
+                ty = fy - (fy - ty) * ratio;
+                scale = next;
+                if (scale === 1) { tx = 0; ty = 0; } else { clamp(); }
                 apply();
+            }
+
+            window.mapZoom = function (dir) {
+                if (dir === 0) { scale = 1; tx = 0; ty = 0; apply(); return; }
+                zoomAt(dir > 0 ? 1.6 : 1 / 1.6);
+            };
+
+            window.mapFullscreen = function () {
+                const img = document.getElementById('map-img');
+                if (!img || !img.src || img.classList.contains('hidden')) return;
+                const pinsSource = document.getElementById('map-pins');
+                openD8Lightbox([{ src: img.src, label: 'Carte Interactive — Vue détaillée', pinsHtml: pinsSource ? pinsSource.innerHTML : '' }], 0);
+            };
+
+            // Ctrl/Cmd + molette partout, ou molette seule une fois la carte zoomée (sans bloquer le défilement de la page à 100 %)
+            box.addEventListener('wheel', (e) => {
+                const mod = e.ctrlKey || e.metaKey || e.shiftKey;
+                if (!mod && scale === 1) return;
+                e.preventDefault();
+                zoomAt(Math.exp((e.deltaY < 0 ? 0.35 : -0.35) * 0.8), e.clientX, e.clientY);
             }, { passive: false });
 
             box.addEventListener('pointerdown', (e) => {
-                if (scale <= 1 || e.target.closest('button')) return;
-                panning = true;
-                sx = e.clientX - ox;
-                sy = e.clientY - oy;
+                if (e.target.closest('button')) return;
+                pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                moved = false;
+                if (pointers.size === 1) {
+                    dragStart = { x: e.clientX, y: e.clientY, tx, ty };
+                } else if (pointers.size === 2) {
+                    const [a, b] = [...pointers.values()];
+                    pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+                    dragStart = null;
+                }
             });
 
             box.addEventListener('pointermove', (e) => {
-                if (!panning) return;
-                ox = e.clientX - sx;
-                oy = e.clientY - sy;
-                apply();
+                if (!pointers.has(e.pointerId)) return;
+                pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pointers.size === 2) {
+                    const [a, b] = [...pointers.values()];
+                    const d = Math.hypot(a.x - b.x, a.y - b.y);
+                    if (pinchDist > 0) {
+                        zoomAt(d / pinchDist, (a.x + b.x) / 2, (a.y + b.y) / 2);
+                        moved = true;
+                    }
+                    pinchDist = d;
+                } else if (dragStart && scale > 1) {
+                    const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+                    if (!moved && Math.hypot(dx, dy) > 4) {
+                        moved = true;
+                        try { box.setPointerCapture(e.pointerId); } catch {}
+                        box.style.cursor = 'grabbing';
+                    }
+                    if (moved) {
+                        tx = dragStart.tx + dx;
+                        ty = dragStart.ty + dy;
+                        clamp();
+                        apply();
+                    }
+                }
             });
 
-            window.addEventListener('pointerup', () => { panning = false; });
+            const endPointer = (e) => {
+                pointers.delete(e.pointerId);
+                if (pointers.size < 2) pinchDist = 0;
+                if (pointers.size === 0) dragStart = null;
+                try { box.releasePointerCapture(e.pointerId); } catch {}
+                box.style.cursor = scale > 1 ? 'grab' : '';
+            };
+            box.addEventListener('pointerup', endPointer);
+            box.addEventListener('pointercancel', endPointer);
+
+            // Un glissement ne doit pas ouvrir la visionneuse plein écran
+            box.addEventListener('click', (e) => {
+                if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+            }, true);
+
             box.addEventListener('dblclick', (e) => {
                 if (e.target.closest('button')) return;
-                scale = scale > 1 ? 1 : 2;
-                if (scale === 1) { ox = 0; oy = 0; }
-                apply();
+                if (scale > 1) { scale = 1; tx = 0; ty = 0; apply(); }
+                else zoomAt(3, e.clientX, e.clientY);
             });
+            box.style.touchAction = 'pan-y';
         }
 
         window.addEventListener('DOMContentLoaded', () => {
