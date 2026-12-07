@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T11:53:07.145Z",
+  "updatedAt": "2026-12-07T11:55:31.742Z",
   "properties": [
     {
       "id": "D8-156",
@@ -16,8 +16,8 @@
       ],
       "description": "test",
       "rentPeriod": "semaine",
-      "x": 45.55,
-      "y": 56.91
+      "x": 45.57,
+      "y": 57.05
     }
   ],
   "settings": {
